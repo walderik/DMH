@@ -161,7 +161,7 @@ include 'navigation.php';
           
           
            echo "<table id='bookkeeping' class='data'>";
-           echo "<tr><th>Bokföringsdatum</th><th>Rubrik</th><th>Summa</th><th>På kontot</th></tr>\n";
+           echo "<tr><th>Bokföringsdatum</th><th>Bankens märkning</th><th>Summa</th><th>På kontot</th></tr>\n";
            echo "<tr><td></td><td>Ingående</td><td></td>";
            echo "<td class='amount' style='text-align: right;'>".number_format((float)$sum_account, 2, ',', ''). "</td>\n";
            foreach ($all_registered_payments as $payment) {
