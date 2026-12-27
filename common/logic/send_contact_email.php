@@ -1,8 +1,6 @@
 <?php
 include_once '../../participant/header.php';
 
-
-
 if ($_SERVER["REQUEST_METHOD"] != "POST") {
     header('Location: ../../participant/index.php');
     exit;
@@ -26,8 +24,17 @@ if (!isset($_POST['text'])) {
 
 $greeting = $_POST['greeting'];
 $subject = $_POST['subject'];
-$senderText = $_POST['senderText'];
-$sender = $_POST['sender'];
+$sender = (isset($_POST['sender'])) ? (int) $_POST['sender'] : BerghemMailer::LARP;
+
+if (empty($current_person) || empty($current_larp) ||
+    !BerghemMailer::maySend($current_person, $current_larp, $type, $sender, $_POST['personId'] ?? null)) {
+    header('Location: ../../participant/index.php');
+    exit;
+}
+
+// Underskriften hämtas från listan, så att ingen kan skriva under som någon annan
+$senderTexts = BerghemMailer::senderTexts($sender, $current_person, $current_larp);
+$senderText = $senderTexts[(int) ($_POST['senderText'] ?? 0)] ?? $senderTexts[0];
 $referer = (isset($_POST['referer'])) ? $_POST['referer'] : '../../participant/index.php';
 $referer .= "?message=contact_email_sent";
 

@@ -7,6 +7,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     
     if ($operation == 'update') {
         $larp=LARP::loadById($_POST['Id']);
+        unset($_POST['DisplayIntrigues']); // Intrigerna släpps bara från Lajvstatus
         $larp->setValuesByArray($_POST);
         $larp->update();
     }

@@ -78,26 +78,27 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 }
 
 
-if (isset($_POST['sender'])) $sender = $_POST['sender'];
+if (isset($_POST['sender'])) $sender = (int) $_POST['sender'];
 else $sender = BerghemMailer::LARP;
 
 if ($sender == BerghemMailer::LARP) {
     $campaign = $current_larp->getCampaign();
     $hej = $campaign->hej();
     
-    $senderTexts = ["$current_person->Name för arrangörsgruppen av $current_larp->Name", "Arrangörerna av $current_larp->Name"]; 
     if (!isset($subject)) $subject = "Meddelande från $campaign->Name";
 } elseif ($sender == BerghemMailer::CAMPAIGN) {
     $campaign = $current_larp->getCampaign();
     $hej = $campaign->hej();
     
-    $senderTexts = ["$current_person->Name för arrangörsgruppen för $campaign->Name", "Arrangörerna av $campaign->Name"];
     if (!isset($subject)) $subject = "Meddelande från $campaign->Name";   
+} elseif ($sender == BerghemMailer::HOUSES) {
+    $hej = "Hej";
+    if (!isset($subject)) $subject = "Meddelande från Hus & Läger";
 } else {
     $hej = "Hej";
-    $senderTexts = ["$current_person->Name för Berghems Vänner", "Berghems Vänner"];
     if (!isset($subject)) $subject = "Meddelande från Berghems Vänner";
 }
+$senderTexts = BerghemMailer::senderTexts($sender, $current_person, $current_larp);
 
 
 $referer = $_SERVER['HTTP_REFERER'];
@@ -219,8 +220,8 @@ include $navigation;
 			<?php 
 			
 			echo "<select name='senderText' id='senderText'>";
-		    foreach ($senderTexts as $senderText) {
-		        echo "<option value=\"$senderText\">$senderText</option>";
+		    foreach ($senderTexts as $key => $senderText) {
+		        echo "<option value='$key'>$senderText</option>";
 		    }
 		    echo "</select>";
 			

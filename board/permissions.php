@@ -15,7 +15,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $campaign->MainOrganizerPersonId = $person_id;
             $campaign->update();
             $mainOrganizerPerson = Person::loadById($campaign->MainOrganizerPersonId);
-            if (!AccessControl::hasAccessCampaign($mainOrganizerPerson, $campaign->Id)) AccessControl::grantCampaign($mainOrganizerPerson, $campaign->Id);
+            AccessControl::grantCampaign($mainOrganizerPerson->Id, $campaign->Id);
         }
     } elseif ($operation == 'remove_main_organizer') {
         $campaign = Campaign::loadById($_POST['CampaignId']);

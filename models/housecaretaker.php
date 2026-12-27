@@ -41,6 +41,12 @@ class Housecaretaker extends BaseModel{
     }
     
         
+    # Förvaltar personen något hus?
+    public static function isHousecaretaker($personId) {
+        $sql = "SELECT COUNT(*) AS Num FROM regsys_housecaretaker WHERE PersonId = ?;";
+        return static::existsQuery($sql, array($personId));
+    }
+    
     # Update an existing object in db
     public function update() {
         $stmt = $this->connect()->prepare("UPDATE regsys_housecaretaker SET IsApproved=?, 

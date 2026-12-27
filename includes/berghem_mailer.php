@@ -25,8 +25,61 @@ class BerghemMailer {
     const LARP = 0;
     const CAMPAIGN = 1;
     const ASSOCIATION = 2;    
+    const HOUSES = 3;
     
     public static $from = 'info@berghemsvanner.se';
+    
+    # De underskrifter man får välja mellan för en viss avsändare
+    public static function senderTexts(int $sender, Person $person, LARP $larp) {
+        switch ($sender) {
+            case BerghemMailer::LARP:
+                return array("$person->Name för arrangörsgruppen av $larp->Name", "Arrangörerna av $larp->Name");
+            case BerghemMailer::CAMPAIGN:
+                $campaign = $larp->getCampaign();
+                return array("$person->Name för arrangörsgruppen för $campaign->Name", "Arrangörerna av $campaign->Name");
+            case BerghemMailer::HOUSES:
+                return array("$person->Name för Hus & Läger", "Hus & Läger");
+            default:
+                return array("$person->Name för Berghems Vänner", "Berghems Vänner");
+        }
+    }
+    
+    # Får personen göra det här utskicket?
+    # Arrangörer för lajvet får göra alla lajvutskick, men alla får inte släppa intrigerna.
+    # Bara styrelsen får skicka i föreningens namn.
+    # Hus & Läger får bara skicka till husförvaltare och till de som har bott i något hus.
+    # OM-admin får allt genom reglerna i AccessControl.
+    public static function maySend(Person $person, LARP $larp, string $type, int $sender, $personIds) {
+        if ($sender == BerghemMailer::LARP) {
+            if (!AccessControl::hasAccessLarp($person, $larp)) return false;
+            
+            # När intrigerna väl är släppta får alla arrangörer skicka dem igen till en enskild deltagare
+            if ($type == "intrigues" || ($type == "one_intrigue" && !$larp->isIntriguesReleased())) {
+                return AccessControl::mayReleaseIntrigues($person, $larp);
+            }
+            return true;
+        }
+        
+        # Övriga avsändare får bara skicka till utvalda personer
+        if ($type != "one" && $type != "several") return false;
+        
+        switch ($sender) {
+            case BerghemMailer::CAMPAIGN:
+                return AccessControl::hasAccessLarp($person, $larp);
+            case BerghemMailer::ASSOCIATION:
+                return AccessControl::hasAccessOther($person, AccessControl::BOARD);
+            case BerghemMailer::HOUSES:
+                if (AccessControl::isAdmin($person)) return true;
+                if (!AccessControl::hasAccessOther($person, AccessControl::HOUSES)) return false;
+                $personIds = (array) $personIds;
+                if (empty($personIds)) return false;
+                foreach ($personIds as $personId) {
+                    if (!Housecaretaker::isHousecaretaker($personId) && !Housing::hasHadHousing($personId)) return false;
+                }
+                return true;
+        }
+        return false;
+    }
     
     # Normalt bör man inte anropa den här direkt utan newWithDefault
     # Attachments skall vara en array med namnen på filerna som nyckel.
