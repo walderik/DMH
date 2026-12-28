@@ -1,8 +1,6 @@
 <?php
 
-global $root, $current_larp;
-$root = $_SERVER['DOCUMENT_ROOT'];
-require $root . '/includes/init.php';
+include_once '../header.php';
 
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
@@ -20,8 +18,10 @@ if (empty($role) || empty($person)) {
     exit;
 }
 
-if ($role->isPC($current_larp) || $role->CampaignId != $current_larp->CampaignId) {
-    header('Location: ../index.php'); //Redan spelarkaraktär eller tillhör inte kampanjen
+AccessControl::requireSameCampaign($role);
+
+if ($role->isPC($current_larp)) {
+    header('Location: ../index.php'); //Redan spelarkaraktär
     exit;
 }
 

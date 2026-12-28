@@ -13,6 +13,7 @@ if ($_SERVER["REQUEST_METHOD"] == "GET") {
 }
 
 $role = Role::loadById($RoleId);
+AccessControl::requireSameCampaign($role);
 
 $isRegistered = $role->isRegistered($current_larp);
 

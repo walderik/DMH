@@ -10,6 +10,7 @@ include_once '../header.php';
 $campaignId = $current_larp->CampaignId;
 $year = $_GET['year'];
 if (isset($_GET['capaignId'])) $campaignId = $_GET['capaignId'];
+AccessControl::requireCampaign($campaignId);
 
 $campaign = Campaign::loadById($campaignId);
 

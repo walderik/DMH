@@ -7,6 +7,7 @@ if ($_SERVER["REQUEST_METHOD"] == "GET") {
     $roleId = $_GET['id'];
 
     $role = Role::loadById($roleId);
+    AccessControl::requireSameCampaign($role);
     
     $person = Person::loadById($role->PersonId);
     

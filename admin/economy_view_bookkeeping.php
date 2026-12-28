@@ -27,6 +27,10 @@ if (!isset($BookkeepingId)) {
 
 $bookkeeping = Bookkeeping::loadById($BookkeepingId);
 
+if (empty($bookkeeping) || $bookkeeping->LarpId != $current_larp->Id) {
+    header('Location: index.php'); // hör inte till detta lajv
+    exit;
+}
 
 if (isset($_FILES["upload"])) {
     
@@ -53,11 +57,6 @@ if (isset($_FILES["upload"])) {
 
 
 
-
-if ($bookkeeping->LarpId != $current_larp->Id) {
-    header('Location: index.php'); // hör inte till detta lajv
-    exit;
-}
 
 if ($bookkeeping->Amount > 0) $type = "inkomst";
 else $type = "utgift";

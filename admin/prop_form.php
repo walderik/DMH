@@ -11,6 +11,7 @@ include_once 'header.php';
         if ($operation == 'new') {
         } elseif ($operation == 'update') {
             $prop = Prop::loadById($_GET['id']);            
+            AccessControl::requireSameCampaign($prop);
         } else {
         }
     }

@@ -23,10 +23,7 @@ if ($_SERVER["REQUEST_METHOD"] == "GET") {
     } elseif ($operation == 'update') {
         $GroupId = $_GET['id'];
         $group = Group::loadById($GroupId);
-        if ($group->CampaignId != $current_larp->CampaignId) {
-            header('Location: index.php'); //Gruppen är inte i denna kampanjen
-            exit;
-        }
+        AccessControl::requireSameCampaign($group);
         
         $larp_group = LARP_Group::loadByIds($group->Id, $current_larp->Id);
         $persons_in_group = Person::getPersonsInGroupAtLarp($group, $current_larp);

@@ -218,6 +218,22 @@ class Email extends BaseModel{
     }
     
     
+    # Mottagaren får läsa mejlet. Mejl för ett lajv får dessutom läsas av lajvets arrangörer
+    # och gemensamma mejl av de som har tillgång till någon av administrationsdelarna.
+    public function mayBeReadBy(Person $person, ?LARP $current_larp) {
+        foreach ($this->getRecipients() as $recipient) {
+            if ($recipient->Id == $person->Id) return true;
+        }
+        if (AccessControl::isAdmin($person)) return true;
+        if (!is_null($this->LarpId)) {
+            $larp = $this->larp();
+            return !empty($larp) && AccessControl::hasAccessLarp($person, $larp);
+        }
+        if (AccessControl::hasAccessOther($person, AccessControl::BOARD)) return true;
+        if (AccessControl::hasAccessOther($person, AccessControl::HOUSES)) return true;
+        return !empty($current_larp) && AccessControl::hasAccessLarp($person, $current_larp);
+    }
+    
     public function getRecipients() {
         $sql = "SELECT * FROM regsys_person WHERE Id IN (SELECT PersonId FROM regsys_email_person WHERE EmailId=?);";
         return Person::getSeveralObjectsqQuery($sql, array($this->Id));

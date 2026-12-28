@@ -65,6 +65,8 @@ if (!isset($object)) {
     exit;
 }
 
+if (in_array($type, array('prop', 'role', 'group'))) AccessControl::requireSameCampaign($object);
+
 
 // (A) SAVE IMAGE INTO DATABASE
 if (isset($_FILES["upload"])) {

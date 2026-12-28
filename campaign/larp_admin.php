@@ -10,10 +10,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $larp->CampaignId = $current_larp->CampaignId;
         $larp->create();
     } elseif ($operation == 'delete') {
+        AccessControl::requireCampaign(LARP::loadById($_POST['Id'])?->CampaignId);
         LARP::delete($_POST['Id']);
     } elseif ($operation == 'update') {
         $larp=LARP::loadById($_POST['Id']);
-        unset($_POST['DisplayIntrigues']); // Intrigerna släpps bara från Lajvstatus
+        AccessControl::requireCampaign($larp?->CampaignId);
+        unset($_POST['CampaignId']);
         $larp->setValuesByArray($_POST);
         $larp->update();
     }
@@ -25,6 +27,7 @@ if ($_SERVER["REQUEST_METHOD"] == "GET") {
     
 //     $operation = $_GET['operation'];
     if (isset($_GET['operation']) && $_GET['operation'] == 'delete') {
+        AccessControl::requireCampaign(LARP::loadById($_GET['id'])?->CampaignId);
         LARP::delete($_GET['id']);
         header('Location: larp_admin.php');
         exit;

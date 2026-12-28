@@ -4,8 +4,7 @@
     <link href="../css/navigation_admin.css" rel="stylesheet" type="text/css">
 	
 	<?php include '../common/navigation_beginning.php';?> 
-	  <?php $nav_campaign_access = AccessControl::hasAccessCampaign($current_person, $current_larp->CampaignId);
-	  if ($nav_campaign_access || AccessControl::mayReleaseIntrigues($current_person, $current_larp)) { ?>
+	  <?php if (AccessControl::hasAccessCampaign($current_person, $current_larp->CampaignId) || AccessControl::hasAccessOther($current_person, AccessControl::ADMIN)) { ?>
 
 	  <div class="dropdown">
 	    <button class="dropbtn">Inställningar 
@@ -13,11 +12,9 @@
 	    </button>
 	    <div class="dropdown-content">
 	      	<a href="../admin/status.php">Lajvstatus</a>
-	    	    <?php if ($nav_campaign_access) { ?>
 	    	
 	      	<a href="../admin/larp_form.php?operation=update&id=<?php echo $current_larp->Id?>">Basinställningar</a>
 	      	<a href="../admin/payment_information_admin.php">Avgifter, inklusive mat</a>
-	      	    <?php } ?>
 	    </div>
 	  </div> 
 	  <?php } ?> 

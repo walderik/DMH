@@ -13,6 +13,12 @@ include_once 'header.php';
     
     if (empty($house) || !$house->IsHouse()) {
         header('Location: index.php?error=no_house');
+        exit;
+    }
+    
+    if (!$current_person->hasEditRightToHouse($house)) {
+        header('Location: index.php'); //Bara husförvaltare för huset, Hus & Läger och OM-admin
+        exit;
     }
     
     include "navigation.php";

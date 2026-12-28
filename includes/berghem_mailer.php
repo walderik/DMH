@@ -45,7 +45,7 @@ class BerghemMailer {
     }
     
     # Får personen göra det här utskicket?
-    # Arrangörer för lajvet får göra alla lajvutskick, men alla får inte släppa intrigerna.
+    # Arrangörer för lajvet får göra lajvutskick, men bara kampanjarrangörer får släppa intriger och boende.
     # Bara styrelsen får skicka i föreningens namn.
     # Hus & Läger får bara skicka till husförvaltare och till de som har bott i något hus.
     # OM-admin får allt genom reglerna i AccessControl.
@@ -53,9 +53,10 @@ class BerghemMailer {
         if ($sender == BerghemMailer::LARP) {
             if (!AccessControl::hasAccessLarp($person, $larp)) return false;
             
-            # När intrigerna väl är släppta får alla arrangörer skicka dem igen till en enskild deltagare
-            if ($type == "intrigues" || ($type == "one_intrigue" && !$larp->isIntriguesReleased())) {
-                return AccessControl::mayReleaseIntrigues($person, $larp);
+            # Bara kampanjarrangörer får släppa och skicka ut intriger och boende.
+            # När intrigerna väl är släppta får även lajvarrangörer skicka dem igen till en enskild deltagare.
+            if ($type == "intrigues" || $type == "housing" || ($type == "one_intrigue" && !$larp->isIntriguesReleased())) {
+                return AccessControl::hasAccessCampaign($person, $larp->CampaignId);
             }
             return true;
         }

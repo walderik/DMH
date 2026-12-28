@@ -16,6 +16,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $role->create();
     } else {
         $role = Role::loadById($roleId);
+        AccessControl::requireSameCampaign($role);
+        if ($role->isPC($current_larp) && !$role->isRegistered($current_larp)) {
+            header('Location: ../index.php'); // Karaktären är inte anmäld, och får då bara läsas
+            exit;
+        }
         $role->setValuesByArray($_POST);
         $role->update();
     }

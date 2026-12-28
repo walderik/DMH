@@ -6,8 +6,11 @@ require $root . '/includes/init.php';
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     
-    if (isset($_POST['houseId'])) {
-        if (isset($_POST['isCaretaker'])) {
+    $house = isset($_POST['houseId']) ? House::loadById($_POST['houseId']) : null;
+    $my_house = House::getHouseAtLarp($current_person, $current_larp);
+    // Man kan bara ändra för huset man själv bor i
+    if (!empty($house) && !empty($my_house) && $house->Id == $my_house->Id) {
+        if (isset($_POST['isCaretaker']) && $house->isCaretaker($current_person)) {
             $larp_house = Larp_House::loadByIds($_POST['houseId'], $current_larp->Id);
             $larp_house->CleaningStatus = Larp_House::CLEANING_APPROVED;
             $larp_house->StatusPerson = $current_person->Id;

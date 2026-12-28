@@ -20,6 +20,7 @@ if ($_SERVER["REQUEST_METHOD"] == "GET") {
         }
     } elseif ($operation == 'update') {
         $role = Role::loadById($_GET['id']);
+        AccessControl::requireSameCampaign($role);
     } else {
     }
 }

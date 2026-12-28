@@ -5,6 +5,7 @@ if ($_SERVER["REQUEST_METHOD"] == "GET") {
     
     $roleId = $_GET['id'];
     $role = Role::loadById($roleId);
+    AccessControl::requireSameCampaign($role);
           
     $larp_role = LARP_Role::newWithDefault();
     $larp_role->RoleId = $roleId;

@@ -9,6 +9,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
      
     if ($operation == 'update') {
         $campaign=Campaign::loadById($_POST['Id']);
+        AccessControl::requireCampaign($campaign?->Id);
+        unset($_POST['MainOrganizerPersonId']); // Huvudarrangör utses av styrelsen
         $campaign->setValuesByArray($_POST);
         $campaign->update();
     } 
