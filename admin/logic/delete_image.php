@@ -15,9 +15,6 @@ if ($_SERVER["REQUEST_METHOD"] == "GET") {
 }
 
 switch ($type) {
-    case "house":
-        $object = House::loadById($id);
-        break;
     case "prop":
         $object = Prop::loadById($id);
         break;

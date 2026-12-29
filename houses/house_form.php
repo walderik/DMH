@@ -130,14 +130,10 @@ img {
             		</td>
             		<td>
         				<?php 
-                	        if ($house->hasImage()) {
+                	        if (!is_null($house->Id)) {
                 	            $image = $house->getImage();
-                                echo "<img src='../includes/display_image.php?id=$house->ImageId'/><br>\n
-                                      <a href='logic/delete_image.php?id=$house->Id&type=house'>Ta bort bild</a>\n";
-                                if (!empty($image->Photographer) && $image->Photographer!="") echo "<br>Fotograf $image->Photographer";
-                                
-                	        } else {
-                	            echo "<a href='upload_image.php?id=$house->Id&type=house'><i class='fa-solid fa-image-portrait' title='Ladda upp bild'></i></a>\n";
+                	            if (!empty($image)) echo "<img width='300' src='../includes/display_image.php?id=$image->Id'/><br>\n";
+                	            echo "<a href='house_images.php?id=$house->Id'><i class='fa-solid fa-images'></i> Hantera bilder</a>\n";
                 	        }
                             
                         ?>

@@ -43,6 +43,12 @@ function getMessageText($code) {
         case "image_deleted":
             $output = "Bilden har raderats.";
             break;
+        case "image_main":
+            $output = "Huvudbilden har bytts.";
+            break;
+        case "image_rotated":
+            $output = "Bilden har roterats.";
+            break;
         case "caretaker_removed":
             $output = "Husförvaltaren är borttagen.";
             break;
@@ -162,7 +168,16 @@ function getErrorText($code) {
             $output = "Fel format på filen. Var vänlig välj en fil med ett av de godkända formaten (jpg, gif, png).";
             break;
         case "image_size":
-            $output = "Filen är för stor. Minska ner den i ett bildhanteringsprogram.";
+            $output = "Bilden är för stor. Gränsen är 5 MB. Minska ner den i ett bildhanteringsprogram.";
+            break;
+        case "image_upload":
+            $output = "Bilden kunde inte laddas upp. Försök igen.";
+            break;
+        case "no_house_image":
+            $output = "Den bilden finns inte på huset.";
+            break;
+        case "house_last_image":
+            $output = "Den sista bilden kan bara tas bort när huset eller lägerplatsen inte är aktiv.";
             break;
         case "group_cannot_be_deleted":
             $output = "Gruppen kan inte raderas eftersom den har varit med på ett lajv.";

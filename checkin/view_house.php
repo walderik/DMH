@@ -1,5 +1,6 @@
 <?php
 include_once 'header.php';
+include_once '../common/house_gallery.php';
 
 if (isset($_GET['id']))  {
      $house = House::loadById($_GET['id']);
@@ -112,9 +113,7 @@ ul.list {
 		<?php 
         if ($house->hasImage()) {
             echo "<div class='itemcontainer'>";
-            $image = $house->getImage();
-            echo "<img width='300' src='../includes/display_image.php?id=$house->ImageId'/>\n";
-            if (!empty($image->Photographer) && $image->Photographer!="") echo "<br>Fotograf $image->Photographer";
+            showHouseGallery($house);
             echo "</div>";
         }
         ?>

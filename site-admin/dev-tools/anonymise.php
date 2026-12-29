@@ -137,9 +137,10 @@ if ($_SERVER["REQUEST_METHOD"] == "GET") {
     echo "Hus (bara ta bort bilder)<br>";
     $houses = House::all();
     foreach($houses as $house) {
-        if (!empty($house->ImageId)) {
-            $house->ImageId = $firstImageId;
-            $house->update();
+        if ($house->hasImage()) {
+            $stmt = BaseModel::connectStatic()->prepare("DELETE FROM regsys_house_image WHERE HouseId=?");
+            $stmt->execute(array($house->Id));
+            $house->addImage($firstImageId);
         }
     }
     

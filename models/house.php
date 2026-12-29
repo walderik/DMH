@@ -9,7 +9,6 @@ class House extends BaseModel{
     public $MaxNumber = 0;
     public $PositionInVillage;
     public $Description;
-    public $ImageId;
     public $IsHouse = 0; //1= hus, 0=lägerplats
     public $NotesToUsers;
     public $History;
@@ -36,7 +35,6 @@ class House extends BaseModel{
         if (isset($arr['MaxNumber'])) $this->MaxNumber = $arr['MaxNumber'];
         if (isset($arr['PositionInVillage'])) $this->PositionInVillage = $arr['PositionInVillage'];
         if (isset($arr['Description'])) $this->Description = $arr['Description'];
-        if (isset($arr['ImageId'])) $this->ImageId = $arr['ImageId'];
         if (isset($arr['IsHouse'])) $this->IsHouse = $arr['IsHouse'];
         if (isset($arr['NotesToUsers'])) $this->NotesToUsers = $arr['NotesToUsers'];
         if (isset($arr['History'])) $this->History = $arr['History'];
@@ -45,7 +43,6 @@ class House extends BaseModel{
         if (isset($arr['Lat'])) $this->Lat = $arr['Lat'];
         if (isset($arr['Lon'])) $this->Lon = $arr['Lon'];
         
-        if (isset($this->ImageId) && $this->ImageId=='null') $this->ImageId = null;
         if (isset($this->Active) && $this->Active=='null') $this->Active = null;
     }
     
@@ -57,10 +54,10 @@ class House extends BaseModel{
     # Update an existing house in db
     public function update() {
         $stmt = $this->connect()->prepare("UPDATE regsys_house SET Name=?, NumberOfBeds=?, ComfortNumber=?, MaxNumber=?, PositionInVillage=?, Description=?, 
-                ImageId=?, IsHouse=?, NotesToUsers=?, History=?, Active=?, InspectionNotes=?, Lat=?, Lon=? WHERE Id = ?");
+                IsHouse=?, NotesToUsers=?, History=?, Active=?, InspectionNotes=?, Lat=?, Lon=? WHERE Id = ?");
         
         if (!$stmt->execute(array($this->Name, $this->NumberOfBeds, $this->ComfortNumber, $this->MaxNumber, $this->PositionInVillage, $this->Description, 
-            $this->ImageId, $this->IsHouse, $this->NotesToUsers, $this->History, $this->Active, $this->InspectionNotes, $this->Lat, $this->Lon, $this->Id))) {
+            $this->IsHouse, $this->NotesToUsers, $this->History, $this->Active, $this->InspectionNotes, $this->Lat, $this->Lon, $this->Id))) {
             $stmt = null;
             header("location: ../index.php?error=stmtfailed");
             exit();
@@ -86,13 +83,107 @@ class House extends BaseModel{
     }
     
     public function hasImage() {
-        if (isset($this->ImageId)) return true;
-        return false;
+        $sql = "SELECT COUNT(*) AS Num FROM regsys_house_image WHERE HouseId=?";
+        return static::existsQuery($sql, array($this->Id));
     }
  
+    # Husets huvudbild
     public function getImage() {
-        if (empty($this->ImageId)) return null;
-        return Image::loadById($this->ImageId);
+        $images = $this->getImages();
+        if (empty($images)) return null;
+        return $images[0];
+    }
+    
+    # Alla bilder på huset, med huvudbilden först.
+    # Själva bilddatat hämtas inte, så bilderna får inte sparas med update(). Använd Image::loadById om du ska ändra en bild.
+    public function getImages() {
+        $sql = "SELECT regsys_image.Id, regsys_image.file_name, regsys_image.file_mime, regsys_image.Photographer ".
+            "FROM regsys_image, regsys_house_image WHERE ".
+            "regsys_image.Id = regsys_house_image.ImageId AND ".
+            "regsys_house_image.HouseId = ? ".
+            "ORDER BY regsys_house_image.SortOrder, regsys_house_image.Id";
+        return Image::getSeveralObjectsqQuery($sql, array($this->Id));
+    }
+    
+    # Lägger bilden sist. Den första bilden blir huvudbild.
+    public function addImage($imageId) {
+        $sql = "INSERT INTO regsys_house_image (HouseId, ImageId, SortOrder) ".
+            "SELECT ?, ?, COALESCE(MAX(SortOrder)+1, 0) FROM regsys_house_image WHERE HouseId=?";
+        $stmt = $this->connect()->prepare($sql);
+        $stmt->execute(array($this->Id, $imageId, $this->Id));
+    }
+    
+    public function setMainImage($imageId) {
+        $connection = $this->connect();
+        $stmt = $connection->prepare("SELECT MIN(SortOrder) FROM regsys_house_image WHERE HouseId=?");
+        $stmt->execute(array($this->Id));
+        $first = $stmt->fetchColumn();
+        
+        $stmt = $connection->prepare("UPDATE regsys_house_image SET SortOrder=? WHERE HouseId=? AND ImageId=?");
+        $stmt->execute(array($first-1, $this->Id, $imageId));
+    }
+    
+    # Den sista bilden får bara tas bort om huset inte är aktivt
+    public function mayRemoveImage() {
+        return !$this->IsActive() || count($this->getImages()) > 1;
+    }
+    
+    # Tar bort bilden från huset. Returnerar false om det inte är tillåtet.
+    public function removeImage($imageId) {
+        $connection = $this->connect();
+        $connection->beginTransaction();
+        try {
+            # Huset låses, så att två som tar bort varsin bild samtidigt inte kan få bort den sista
+            $stmt = $connection->prepare("SELECT Active FROM regsys_house WHERE Id=? FOR UPDATE");
+            $stmt->execute(array($this->Id));
+            $isActive = $stmt->fetchColumn() == 1;
+            
+            $stmt = $connection->prepare("SELECT ImageId FROM regsys_house_image WHERE HouseId=?");
+            $stmt->execute(array($this->Id));
+            $imageIds = $stmt->fetchAll(PDO::FETCH_COLUMN);
+            
+            if (!in_array($imageId, $imageIds) || ($isActive && count($imageIds) == 1)) {
+                $connection->rollBack();
+                return false;
+            }
+            
+            $stmt = $connection->prepare("DELETE FROM regsys_house_image WHERE HouseId=? AND ImageId=?");
+            $stmt->execute(array($this->Id, $imageId));
+            static::deleteUnusedImages($connection, array($imageId));
+            $connection->commit();
+        } catch (Exception $e) {
+            $connection->rollBack();
+            throw $e;
+        }
+        return true;
+    }
+    
+    # Raderar huset och bilderna som hör till det. Går något fel ändras ingenting.
+    public function destroy() {
+        $connection = $this->connect();
+        $connection->beginTransaction();
+        try {
+            $stmt = $connection->prepare("SELECT ImageId FROM regsys_house_image WHERE HouseId=?");
+            $stmt->execute(array($this->Id));
+            $imageIds = $stmt->fetchAll(PDO::FETCH_COLUMN);
+            
+            $stmt = $connection->prepare("DELETE FROM regsys_house_image WHERE HouseId=?");
+            $stmt->execute(array($this->Id));
+            $stmt = $connection->prepare("DELETE FROM regsys_house WHERE Id=?");
+            $stmt->execute(array($this->Id));
+            static::deleteUnusedImages($connection, $imageIds);
+            $connection->commit();
+        } catch (Exception $e) {
+            $connection->rollBack();
+            throw $e;
+        }
+    }
+    
+    # En bild som ett annat hus också använder sparas
+    private static function deleteUnusedImages(PDO $connection, $imageIds) {
+        $stmt = $connection->prepare("DELETE FROM regsys_image WHERE Id=? AND NOT EXISTS ".
+            "(SELECT 1 FROM regsys_house_image WHERE regsys_house_image.ImageId = regsys_image.Id)");
+        foreach ($imageIds as $imageId) $stmt->execute(array($imageId));
     }
     
     public function IsHouse() {
