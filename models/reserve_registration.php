@@ -1,4 +1,4 @@
- <?php
+<?php
 
 
 class Reserve_Registration extends BaseModel{
