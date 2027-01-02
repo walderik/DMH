@@ -1,5 +1,6 @@
 <?php
 include_once 'header.php';
+include_once '../common/house_gallery.php';
 
 $house = House::newWithDefault();
 
@@ -80,14 +81,9 @@ ul.list {
         				    echo "<td>Antal tältplatser</td><td>$house->NumberOfBeds</td>";
         				}
  
-            	        if ($house->hasImage()) {
-            	            $image = $house->getImage();
-            	            $photografer = (!empty($image->Photographer) && $image->Photographer!="") ? "Fotograf $image->Photographer" : "";
-            	            echo "<td rowspan='6'>";
-            	            echo "<img width='300' src='../includes/display_image.php?id=$house->ImageId' title='$photografer'/>\n";
-            	            echo "<br>$photografer";
-            	            echo "</td>";
-            	        }
+        				echo "<td rowspan='6' width='40%'>";
+        				showHouseGallery($house, "house_images.php?id=$house->Id");
+        				echo "</td>";
                         ?>
         			</tr>
         			<tr>

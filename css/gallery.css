@@ -81,6 +81,177 @@ ul {
   border: 2px solid #000000;
 }
 
+/* Bilder på hus och lägerplatser */
 
+.house-button {
+  display: inline-block;
+  padding: 10px 12px;
+  border: 1px solid #0A66C2;
+  border-radius: 8px;
+  background: #fff;
+  color: #0A66C2;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
 
+.house-button:hover { background: #e9f1fa; }
+.house-button:disabled { opacity: 0.5; cursor: default; }
+.house-button[hidden] { display: none; }
+.house-button-main { background: #0A66C2; color: #fff; }
+.house-button-main:hover { background: #16437E; }
+.house-button-delete { border-color: #a31621; color: #a31621; }
+.house-button-delete:hover { background: #fbecee; }
 
+.house-gallery {
+  width: 100%;
+  max-width: 600px;
+}
+
+.house-gallery img {
+  float: none;
+  display: block;
+  width: 100%;
+  border-radius: 5px;
+}
+
+.house-gallery-main {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.house-gallery-main img {
+  max-height: 450px;
+  object-fit: contain;
+  background: #e9ebef;
+}
+
+.house-gallery-photographer {
+  min-height: 1.5em;
+  padding: 4px 0;
+}
+
+.house-gallery-thumbs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 4px 12px;
+}
+
+.house-gallery-thumbs[hidden] { display: none; }
+
+.house-gallery-thumbs button {
+  flex: 0 0 90px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  cursor: pointer;
+}
+
+.house-gallery-thumbs img {
+  height: 64px;
+  object-fit: cover;
+}
+
+.house-gallery-thumbs [aria-current=true] { outline: 3px solid #0A66C2; }
+
+.house-gallery-dialog {
+  width: fit-content;
+  max-width: 96vw;
+  margin: auto;
+  padding: 10px;
+  border: 0;
+  border-radius: 8px;
+}
+
+.house-gallery-dialog::backdrop { background: rgba(0, 0, 0, 0.75); }
+
+.house-gallery-dialog img {
+  width: auto;
+  max-width: 100%;
+  max-height: 80vh;
+  margin: auto;
+}
+
+.house-gallery-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.house-images-upload {
+  max-width: 600px;
+  padding: 16px;
+  border: 2px dashed #76849a;
+  border-radius: 8px;
+}
+
+.house-images-upload label { display: block; }
+.house-images-upload p { width: auto; margin: 10px 0 0; }
+
+.house-images-upload input[type=file],
+.house-images-upload input[type=text] {
+  display: block;
+  width: 100%;
+  margin: 4px 0 14px;
+  padding: 8px;
+}
+
+#upload_status { white-space: pre-line; }
+#upload_status:empty { display: none; }
+
+.house-images {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.house-images-item {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.house-images-item img {
+  float: none;
+  display: block;
+  width: 100%;
+  height: 200px;
+  object-fit: contain;
+  background: #e9ebef;
+  border-radius: 5px;
+}
+
+.house-images-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.house-images-buttons .house-button { font-size: 0.9em; }
+
+.house-images-main {
+  padding: 11px 12px;
+  border-radius: 8px;
+  background: #e9f1fa;
+  color: #0b4a8f;
+  font-size: 0.9em;
+  font-weight: 600;
+}
+
+.house-images-note {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #fff6d9;
+}

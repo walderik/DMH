@@ -130,16 +130,17 @@ include 'navigation.php';
             	<input type="hidden" id="id" name="id" value="<?php echo $object->Id; ?>">
             	<input type="hidden" id="type" name="type" value="<?php echo $type; ?>">
             	<input type="hidden" id="Referer" name="Referer" value="<?php echo $referer;?>">
-              	<input type="file" name="upload" required accept="image/png, image/gif, image/jpeg"><br><br>
+              	<input type="file" name="upload" data-shrink required accept="image/png, image/gif, image/jpeg"><br><br>
     				<label for=Photographer>Fotograf</label>
     				
     				<input class="input_field" type="text" id="Photographer" name="Photographer" value=""  size="25" maxlength="100">
               	<br><br>
               	<input type="submit" name="submit" value="Ladda upp bild">
-              	<p><strong>OBS:</strong> Bara .jpg, .jpeg, .gif, .png bilder är tillåtna.</p>
+              	<p><strong>OBS:</strong> Bara .jpg, .jpeg, .gif, .png bilder är tillåtna. Stora bilder förminskas automatiskt.</p>
             </form>
 	    </div>
 	</div>
+	<script src="../javascript/shrink_image.js"></script>
 </body>
 </html>
   

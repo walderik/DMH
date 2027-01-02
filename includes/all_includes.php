@@ -47,6 +47,7 @@ include_once $root . '/models/group.php';
 include_once $root . '/models/group_approved_copy.php';
 include_once $root . '/models/grouptype.php';
 include_once $root . '/models/house.php';
+include_once $root . '/models/house_image.php';
 include_once $root . '/models/housecaretaker.php';
 include_once $root . '/models/housing.php';
 include_once $root . '/models/housing_request.php';

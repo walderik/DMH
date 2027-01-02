@@ -36,10 +36,6 @@ if ($_SERVER["REQUEST_METHOD"] == "GET") {
             foreach ($caretakers as $caretaker) {
                 $caretaker->destroy();
             }
-            if ($house->hasImage()) {
-                $image = $house->getImage();
-                $image->destroy();
-            }
             
             if ($house->hasHousing()) {
                 
@@ -113,13 +109,11 @@ if ($type == "house") {
                     echo "</td>";
                 }
                 
-                if ($house->hasImage()) {
-                    $image = $house->getImage();
-                    $photografer = (!empty($image->Photographer) && $image->Photographer!="") ? "Fotograf $image->Photographer" : "";
-                    echo "<td><img width=45 src='../includes/display_image.php?id=$house->ImageId' title='$photografer'/><br>\n";
-                } else {
-                    echo "<td><a href='upload_image.php?id=$house->Id&type=house'><i class='fa-solid fa-image-portrait' title='Ladda upp bild'></i></a></td>\n";
-                }
+                $image = $house->getImage();
+                echo "<td><a href='house_images.php?id=$house->Id' title='Hantera bilder'>";
+                if (!empty($image)) echo "<img width=45 src='../includes/display_image.php?id=$image->Id' alt='Hantera bilder'/>";
+                else echo "<i class='fa-solid fa-image-portrait'></i>";
+                echo "</a></td>\n";
                 
                 echo "<td><a href='house_form.php?operation=update&id=$house->Id' title=\"Redigera beskrivningen\"><i class='fa-solid fa-pen'></i></td>\n";
                 
