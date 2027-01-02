@@ -23,6 +23,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     } elseif ($operation == 'update') {
         $data = OfficialType::loadById($_POST['Id']);
         AccessControl::requireCampaign($data?->CampaignId);
+        unset($_POST['CampaignId']);
         $data->setValuesByArray($_POST);
         $data->update();
         

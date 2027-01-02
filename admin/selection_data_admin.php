@@ -29,6 +29,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $user_func = $objectType . '::loadById';
         $data = call_user_func($user_func,$_POST['Id']);
         AccessControl::requireCampaign($data?->CampaignId);
+        unset($_POST['CampaignId']);
         $data->setValuesByArray($_POST);
         $data->update();
     } 

@@ -20,11 +20,11 @@ if ($_SERVER["REQUEST_METHOD"] != "GET") {
 if (isset($_GET['id'])) {
     $roleId = $_GET['id'];
     $role = Role::loadById($roleId);
-    AccessControl::requireSameCampaign($role);
     if (empty($role)) {
         header('Location: index.php'); // Karaktären finns inte
         exit;
     }
+    AccessControl::requireSameCampaign($role);
 } 
 
 $pdf = new Vision_PDF();
