@@ -127,6 +127,7 @@
         "site-admin/dev-tools/doBackup.php",
         "site-admin/dev-tools/lorem_ipsum.php",
         "site-admin/dev-tools/migrate_group_intrigetypes.php",
+        "site-admin/dev-tools/migrate_house_images.php",
         "site-admin/dev-tools/migrate_npc.php",
         "site-admin/dev-tools/migrate_role_intrigetypes.php",
         "site-admin/dev-tools/migrate_user_may_edit.php",
@@ -1036,19 +1037,22 @@
       "id": "housing",
       "name": "Hus, lägerplatser och boende",
       "area": "houses",
-      "description": "Husen och lägerplatserna, deras förvaltare och husbrev. Arrangörerna placerar grupper och personer genom att dra och släppa. Städstatus sparas per hus och lajv: inte städat, klart för kontroll, godkänt.",
+      "description": "Husen och lägerplatserna, deras förvaltare och husbrev. Arrangörerna placerar grupper och personer genom att dra och släppa. Städstatus sparas per hus och lajv: inte städat, klart för kontroll, godkänt. Ett hus kan ha flera bilder, och den första är huvudbild. Husförvaltare, Hus & Läger och OM-admin får ändra dem.",
       "models": [
         "House",
         "Housing",
         "Larp_House",
-        "Housecaretaker"
+        "Housecaretaker",
+        "House_Image"
       ],
       "keyFiles": {
         "models/house.php": "Ett hus (IsHouse=1) eller en lägerplats (IsHouse=0), med position på kartan.",
         "models/housing.php": "Vilken person som bor var på ett lajv.",
         "models/housecaretaker.php": "Ett hus förvaltare.",
         "models/larp_house.php": "Anteckningar och städstatus för ett hus på ett lajv.",
-        "admin/housing.php": "Placering av deltagare i hus."
+        "admin/housing.php": "Placering av deltagare i hus.",
+        "models/house_image.php": "Kopplingen mellan ett hus och en bild. Reglerna, som den om sista bilden, finns i models/house.php.",
+        "common/house_images_content.php": "Sidan Hantera bilder, för både deltagardelen och Hus & Läger."
       },
       "coverage": "partly",
       "files": [
@@ -1061,26 +1065,32 @@
         "admin/view_house.php",
         "ajax/assign_to_house.php",
         "board/logic/all_houseinfo_zip.php",
+        "common/house_gallery.php",
+        "common/house_images_content.php",
+        "common/logic/house_images_save.php",
         "common/reports/house_info.php",
         "houses/all_houses.php",
         "houses/all_housing.php",
         "houses/choose_coords.php",
         "houses/house_admin.php",
         "houses/house_form.php",
+        "houses/house_images.php",
         "houses/housecaretakers_admin.php",
         "houses/index.php",
-        "houses/logic/delete_image.php",
         "houses/logic/remove_caretaker.php",
         "houses/logic/toggle_house_active.php",
-        "houses/upload_image.php",
         "houses/view_house.php",
         "houses/view_person.php",
         "javascript/assign_to_house_ajax.js",
+        "javascript/house_gallery.js",
+        "javascript/house_images.js",
         "models/house.php",
+        "models/house_image.php",
         "models/housecaretaker.php",
         "models/housing.php",
         "models/larp_house.php",
         "participant/house_form.php",
+        "participant/house_images.php",
         "participant/logic/house_cleaned.php",
         "participant/view_house.php"
       ]
@@ -1222,7 +1232,6 @@
         "site-admin/find_user.php",
         "site-admin/index.php",
         "site-admin/logic/become_user.php",
-        "site-admin/logic/delete_image.php",
         "site-admin/logic/delete_user.php",
         "site-admin/logic/toggle_user_activated.php",
         "site-admin/logic/toggle_user_blocked.php",
@@ -1235,17 +1244,19 @@
       "id": "images",
       "name": "Bilder",
       "area": "shared",
-      "description": "Bilder och PDF-kvitton sparas i databasen. Stora bilder komprimeras när de laddas upp (gräns 0,5 MB).",
+      "description": "Bilder och PDF-kvitton sparas i databasen. Stora bilder förminskas i webbläsaren och på servern till högst 1920 pixlar, och bilder över 5 MB tas inte emot. Kvitton har ingen egen gräns.",
       "models": [
         "Image"
       ],
       "keyFiles": {
-        "includes/display_image.php": "Visar en bild från databasen, och skapar QR-koder för Swish och incheckning."
+        "includes/display_image.php": "Visar en bild från databasen, och skapar QR-koder för Swish och incheckning.",
+        "javascript/shrink_image.js": "Förminskar bilder i webbläsaren före uppladdning. Används på filfält med data-shrink."
       },
       "coverage": "read",
       "files": [
         "common/logic/rotate_image.php",
         "includes/display_image.php",
+        "javascript/shrink_image.js",
         "models/image.php"
       ]
     },

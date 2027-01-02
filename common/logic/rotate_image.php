@@ -7,6 +7,14 @@ if ($_SERVER["REQUEST_METHOD"] == "GET") {
         $id = $_GET['id'];
         $image = Image::loadById($id);
         
+        // Husbilder får bara ändras av dem som har rätt att ändra huset
+        foreach (House_Image::getHousesForImage($id) as $house) {
+            if (!$current_person->hasEditRightToHouse($house)) {
+                header('Location: ../../participant/index.php');
+                exit;
+            }
+        }
+        
         $source = imagecreatefromstring($image->file_data);
         $rotate = imagerotate($source,-90,0);
         // New code starts here

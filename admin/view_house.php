@@ -1,5 +1,6 @@
 <?php
 include_once 'header.php';
+include_once '../common/house_gallery.php';
 
     $house = House::newWithDefault();
     
@@ -100,10 +101,8 @@ img {
     		</td>
     		<?php 
 	        if ($house->hasImage()) {
-	            $image = $house->getImage();
-	            echo "<td>";
-	            echo "<img width='300' src='../includes/display_image.php?id=$house->ImageId'/>\n";
-	            if (!empty($image->Photographer) && $image->Photographer!="") echo "<br>Fotograf $image->Photographer";
+	            echo "<td width='40%'>";
+	            showHouseGallery($house);
 	            echo "</td>";
 	        }
             ?>
