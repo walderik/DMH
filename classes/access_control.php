@@ -210,6 +210,7 @@ class AccessControl extends Dbh {
         
     }
     
+    //Gäller bara den som är markerad som funktionär och inte har avanmält sig
     public static function hasOfficialAccess(Person $person, Larp $larp, $access) {
         if (static::isAdmin($person)) return true;
         
@@ -217,6 +218,7 @@ class AccessControl extends Dbh {
             "regsys_registration.PersonId = ? AND ".
             "regsys_registration.LarpId = ? AND ".
             "regsys_registration.IsOfficial = 1 AND ".
+            "regsys_registration.NotComing = 0 AND ".
             "regsys_registration.Id = regsys_officialtype_person.RegistrationId AND ".
             "regsys_officialtype_permission.OfficialTypeId = regsys_officialtype_person.OfficialTypeId  AND ".
             "regsys_officialtype_permission.Permission = ? ";

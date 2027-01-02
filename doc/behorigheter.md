@@ -17,7 +17,7 @@ Beskrivningen kommer från Mats Rappe, 2026-12-28. Ändra här först när en re
 | Lajvarrangör | Ett enda lajv | Arbeta med lajvet och med kampanjens karaktärer och rekvisita, göra utskick till deltagarna och sköta in- och utcheckning. Får inte släppa intriger eller boende. |
 | Deltagare | Sig själv | Anmäla sig, sköta sina karaktärer och grupper och se sina egna uppgifter. |
 
-Hus- och lägeransvarig heter "Hus & Läger" i systemet och `AccessControl::HOUSES` i koden. Det är inte samma roll som husförvaltare.
+Hus- och lägeransvarig kallas även husadministratör. Rollen heter "Hus & Läger" i systemet och `AccessControl::HOUSES` i koden. Det är inte samma roll som husförvaltare.
 
 ## Regler som alltid gäller
 
@@ -27,8 +27,11 @@ Hus- och lägeransvarig heter "Hus & Läger" i systemet och `AccessControl::HOUS
 - Bara kampanjarrangörer, huvudarrangören och OM-admin får släppa ett lajv, alltså intrigerna och boendet.
 - Bara styrelsen och OM-admin får göra utskick i föreningens namn.
 - Karaktärer, grupper och rekvisita hör till kampanjen. En lajvarrangör kommer åt dem i hela kampanjen, även sådant som inte är med på det egna lajvet.
-- En spelares karaktär som inte är anmäld till lajvet är med som referens. Arrangörer kan läsa den när de skriver intriger, men inte redigera den.
+- En spelares karaktär som inte är anmäld till lajvet är med som referens. Arrangörer kan läsa den när de skriver intriger, men inte redigera den eller skriva ut den som karaktärsblad.
 - Arrangörer kommer inte åt karaktärer, grupper och rekvisita från andra kampanjer. OM-admin kommer åt allt.
+- Husbrevet ges till dem som ska bo i huset på ett lajv eller när byn hyrs ut.
+- Alla kampanjarrangörer kan lägga till en lajvarrangör i den kampanj som det är kampanjarrangör för.
+- En deltagare ska aldrig kunna göra sig själv till funktionär.
 - En person kan ha flera roller. Då gäller summan av dem.
 
 ## Vem får skicka vad
@@ -46,7 +49,20 @@ OM-admin får göra alla utskick i tabellen. Mejl från Hus & Läger har "Berghe
 
 ## Funktionärer
 
-Systemet för funktionärer är inte färdigbyggt. En funktionär kan redan få två enskilda behörigheter genom sin funktionärstyp: in- och utcheckning och att registrera egna utlägg. Övriga regler bestäms när systemet byggs.
+En funktionär är en deltagare med extra ansvar på ett lajv. Funktionärstypen avgör vilka extra behörigheter funktionären får. Det finns två:
+
+- **In och utcheckning:** checka in och ut deltagare och se sidorna under `checkin/`.
+- **Registrera utlägg:** registrera och följa sina egna utlägg under `official/`.
+
+Så här får någon en funktionärsbehörighet:
+
+1. En kampanjarrangör, huvudarrangören eller OM-admin skapar funktionärstyperna för kampanjen och väljer vilka behörigheter varje typ har.
+2. Deltagaren kan önska funktionärstyper i sin anmälan. Det ger ingen behörighet.
+3. En arrangör för lajvet markerar deltagaren som funktionär och kan ändra typerna. Även lajvarrangörer får göra det.
+
+Behörigheten gäller bara det lajv där personen är funktionär. Den upphör om funktionären avanmäls eller om en arrangör tar bort markeringen.
+
+Arrangörer för lajvet och OM-admin har in- och utcheckning och utlägg utan att vara funktionärer. Styrelsen, Hus & Läger och husförvaltare har det inte genom de rollerna.
 
 ## Var reglerna finns i koden
 
