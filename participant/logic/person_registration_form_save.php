@@ -12,6 +12,17 @@ if (!$current_larp->mayRegister()) {
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     
+    //Anmälan gäller alltid den valda personen och det valda lajvet
+    if ($_POST['PersonId'] != $current_person->Id || $_POST['LARPId'] != $current_larp->Id) {
+        header('Location: ../index.php');
+        exit;
+    }
+    
+    //Bara de här fälten får deltagaren fylla i själv. Betalning, plats, funktionär och liknande sätts av arrangörerna.
+    $registration_fields = array('PersonId', 'LARPId', 'NPCDesire', 'HousingRequestId', 'LarpHousingComment',
+        'TentType', 'TentSize', 'TentHousing', 'TentPlace', 'TypeOfFoodId', 'FoodChoice', 'PhotographyApproval', 'ArrivalDate');
+    $registration_values = array_intersect_key($_POST, array_flip($registration_fields));
+    
     //Redan anmäld
     if (!empty(Registration::loadByIds($_POST['PersonId'], $current_larp->Id))) {
         header('Location: ../index.php');
@@ -57,7 +68,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     
     if ($current_larp->isFull() || Reserve_Registration::isInUse($current_larp) || $current_larp->isPastLatestRegistrationDate()) {
         //Sätt på reservlistan
-        $reserve_registration = Reserve_Registration::newFromArray($_POST);
+        $reserve_registration = Reserve_Registration::newFromArray($registration_values);
 
         //Spara dagar man inte kommer att vara med
         if (isset($_POST['ChooseParticipationDates'])) $reserve_registration->LarpPartNotAttending = Registration::calculateDaysNotComing($current_larp, $_POST['ChooseParticipationDates']);
@@ -132,7 +143,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
     else {
         // Skapa en ny registrering
-        $registration = Registration::newFromArray($_POST);
+        $registration = Registration::newFromArray($registration_values);
         $person = Person::loadById($registration->PersonId);
         $age = $person->getAgeAtLarp($current_larp);
         $registration->AmountToPay = PaymentInformation::getPrice(date("Y-m-d"), $age, $current_larp, $registration->FoodChoice);
