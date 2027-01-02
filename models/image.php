@@ -10,6 +10,9 @@ class Image extends BaseModel{
     public static $orderListBy = 'Id';
     
     const MAXSIZE = 0.5 * 1024 * 1024;
+    const MAXUPLOADSIZE = 5 * 1024 * 1024; //Större bilder tas inte emot. Gäller inte kvitton.
+    const MAXSIDE = 1920; //Bilder med längre sida än så förminskas. Samma värde finns i javascript/shrink_image.js
+    const MAXPIXELS = 25 * 1000 * 1000; //Större bilder kräver för mycket minne på servern
     
     # För komplicerade defaultvärden som inte kan sättas i class-defenitionen
     public static function newWithDefault() {
@@ -66,6 +69,9 @@ class Image extends BaseModel{
     
     
     public static function maySave($allow_pdf = false) {
+        $upload_error = $_FILES["upload"]["error"];
+        if ($upload_error == UPLOAD_ERR_INI_SIZE || $upload_error == UPLOAD_ERR_FORM_SIZE) return "image_size";
+        if ($upload_error != UPLOAD_ERR_OK) return "image_upload";
 
         $allowed = array("jpg" => "image/jpg", "jpeg" => "image/jpeg", "gif" => "image/gif", "png" => "image/png");
         if ($allow_pdf) $allowed["pdf"] = "application/pdf";
@@ -89,6 +95,64 @@ class Image extends BaseModel{
         if(!in_array($file_mime, $allowed)){
             return "image_format";
         }
+        
+        // Kvitton kan vara PDF och måste gå att läsa, så de har ingen egen gräns
+        if (!$allow_pdf) {
+            if ($_FILES["upload"]["size"] > static::MAXUPLOADSIZE) return "image_size";
+            $imgInfo = getimagesize($_FILES["upload"]["tmp_name"]);
+            if (empty($imgInfo)) return "image_format";
+            if ($imgInfo[0] * $imgInfo[1] > static::MAXPIXELS) return "image_size";
+        }
+    }
+    
+    # Förminskar bilden om den är för stor, och vrider den rätt om kameran har sparat den på sidan.
+    # Returnerar null om bilden kan sparas som den är.
+    private static function shrinkImage($source) {
+        $imgInfo = getimagesize($source);
+        $width = $imgInfo[0];
+        $height = $imgInfo[1];
+        
+        $orientation = 1;
+        if ($imgInfo['mime'] == "image/jpeg" && function_exists('exif_read_data')) {
+            $exif = @exif_read_data($source);
+            if (!empty($exif['Orientation'])) $orientation = $exif['Orientation'];
+        }
+        
+        $scale = min(1, static::MAXSIDE / max($width, $height));
+        if ($scale == 1 && $orientation == 1 && filesize($source) <= static::MAXSIZE) return null;
+        
+        $original = imagecreatefromstring(file_get_contents($source));
+        $newWidth = max(1, (int) round($width * $scale));
+        $newHeight = max(1, (int) round($height * $scale));
+        $image = imagecreatetruecolor($newWidth, $newHeight);
+        // Jpg har ingen genomskinlighet, så den blir vit
+        imagefill($image, 0, 0, imagecolorallocate($image, 255, 255, 255));
+        imagecopyresampled($image, $original, 0, 0, 0, 0, $newWidth, $newHeight, $width, $height);
+        
+        if (in_array($orientation, array(2, 4, 5, 7))) imageflip($image, $orientation == 4 ? IMG_FLIP_VERTICAL : IMG_FLIP_HORIZONTAL);
+        $degrees = array(3 => 180, 5 => 90, 6 => -90, 7 => -90, 8 => 90);
+        if (isset($degrees[$orientation])) $image = imagerotate($image, $degrees[$orientation], 0);
+        
+        return static::toJpeg($image);
+    }
+    
+    private static function toJpeg($image) {
+        $quality = 85;
+        do {
+            ob_start();
+            imagejpeg($image, null, $quality);
+            $file_data = ob_get_clean();
+            $quality = $quality - 10;
+        }
+        while (strlen($file_data) > static::MAXSIZE && $quality > 15);
+        return $file_data;
+    }
+    
+    # Vrider bilden ett kvarts varv medurs och sparar den
+    public function rotate() {
+        $this->file_data = static::toJpeg(imagerotate(imagecreatefromstring($this->file_data), -90, 0));
+        $this->file_mime = "image/jpeg";
+        $this->update();
     }
     
     
@@ -144,7 +208,12 @@ class Image extends BaseModel{
         //$file_data = file_get_contents($_FILES["upload"]["tmp_name"]);
         $filesize = $_FILES["upload"]["size"];
         
-        if ($filesize > static::MAXSIZE && static::isImage($file_mime)) {
+        if (!$allow_pdf) {
+            $file_data = static::shrinkImage($_FILES["upload"]["tmp_name"]);
+            if (isset($file_data)) $file_mime = "image/jpeg";
+            else $file_data = file_get_contents($_FILES["upload"]["tmp_name"]);
+        }
+        elseif ($filesize > static::MAXSIZE && static::isImage($file_mime)) {
             $compressedImage = static::compressImage($_FILES["upload"]["tmp_name"]);
             // Get image info
             $imgInfo = getimagesize($compressedImage);

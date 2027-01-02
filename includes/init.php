@@ -54,6 +54,8 @@ if (!isset($_SESSION['larp']) &&
     strpos($url, "view_email_attachment.php") == false &&
     strpos($url, "participant/view_house.php") == false &&
     strpos($url, "participant/house_form.php") == false &&
+    strpos($url, "participant/house_images.php") == false &&
+    strpos($url, "common/logic/house_images_save.php") == false &&
     strpos($url, "participant/logic/house_form_save.php") == false &&
     strpos($url, "display_image.php") == false &&
     strpos($url, "view_person.php") == false &&
