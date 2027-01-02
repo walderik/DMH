@@ -21,6 +21,7 @@ $bara_intrig = false;
 if (isset($_GET['id'])) {
     $groupId = $_GET['id'];
     $group = Group::loadById($groupId);
+    AccessControl::requireSameCampaign($group);
     if (empty($group)) {
         header('Location: index.php'); // Gruppen finns inte
         exit;

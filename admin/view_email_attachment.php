@@ -19,6 +19,12 @@ if (empty($attachment)) {
     exit;
 }
 
+$email = $attachment->getEmail();
+if (empty($email) || !$email->mayBeReadBy($current_person, $current_larp)) {
+    header('Location: index.php'); //Emailet är inte för detta lajvet
+    exit;
+}
+
 $filename = $attachment->Filename;
 
 header('Content-type: application/pdf'); 

@@ -35,6 +35,12 @@ class Housing extends BaseModel{
             $stmt = null;
     }
     
+    # Har personen haft boende i något hus eller på någon lägerplats?
+    public static function hasHadHousing($personId) {
+        $sql = "SELECT COUNT(*) AS Num FROM regsys_housing WHERE PersonId = ?;";
+        return static::existsQuery($sql, array($personId));
+    }
+    
     public static function deleteHousing($larpid, $personid) {
         $stmt = static::connectStatic()->prepare("DELETE FROM regsys_housing WHERE LARPId=? AND PersonId=?");
         

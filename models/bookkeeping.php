@@ -29,8 +29,9 @@ class Bookkeeping extends BaseModel{
     
     public function setValuesByArray($arr) {
         if (isset($arr['Number'])) $this->Number = $arr['Number'];
-        if (isset($arr['LarpId'])) $this->LarpId = $arr['LarpId'];
-        if (isset($arr['LarpId'])) $this->CampaignId = $arr['LarpId'];
+        // Kampanjens egna poster har inget lajv, så även NULL måste tas med från databasen
+        if (array_key_exists('LarpId', $arr)) $this->LarpId = $arr['LarpId'];
+        if (array_key_exists('CampaignId', $arr)) $this->CampaignId = $arr['CampaignId'];
         if (isset($arr['Headline'])) $this->Headline = $arr['Headline'];
         if (isset($arr['BookkeepingAccountId'])) $this->BookkeepingAccountId = $arr['BookkeepingAccountId'];
         if (isset($arr['Text'])) $this->Text = $arr['Text'];
@@ -114,6 +115,27 @@ class Bookkeeping extends BaseModel{
     public function getCampaign() {
         if (empty($this->CampaignId)) return NULL;
         return Campaign::loadById($this->CampaignId);
+    }
+    
+    # Id på kampanjen som posten hör till, även för poster som hör till ett lajv
+    public function getOwningCampaignId() {
+        $larp = $this->getLarp();
+        if (!empty($larp)) return $larp->CampaignId;
+        return $this->CampaignId;
+    }
+    
+    # Arrangörer får se alla utlägg på lajvet, andra bara sina egna
+    public function expenseMayBeSeenBy(Person $person) {
+        $larp = $this->getLarp();
+        if (empty($larp)) return false;
+        if (AccessControl::hasAccessLarp($person, $larp)) return true;
+        return $this->PersonId == $person->Id && AccessControl::hasAccessOfficial($person, $larp);
+    }
+    
+    # När utlägget är bokfört kan bara arrangörer ändra det
+    public function expenseMayBeChangedBy(Person $person) {
+        if (!$this->expenseMayBeSeenBy($person)) return false;
+        return empty($this->AccountingDate) || AccessControl::hasAccessLarp($person, $this->getLarp());
     }
     
     public static function allFinished(Larp $larp) {

@@ -14,10 +14,12 @@ Användaren loggar in från `index.php` i rotmappen. Vilka delar man sedan kan a
 | `admin/` | Arrangörer av ett lajv | Deltagare, godkännande, intriger, boende, ekonomi, rapporter |
 | `campaign/` | Arrangörer av en kampanj | Lajv i kampanjen, värden i formulär, arrangörer, bokföring |
 | `board/` | Föreningens styrelse | Behörigheter, ekonomisk översikt, rapportering till Sensus, medlemskap |
-| `houses/` | De som förvaltar hus | Hus, lägerplatser och husförvaltare |
+| `houses/` | Hus- och lägeransvariga | Hus, lägerplatser och husförvaltare |
 | `checkin/` | Funktionärer och arrangörer | In- och utcheckning |
 | `official/` | Funktionärer och arrangörer | Registrera utlägg |
 | `site-admin/` | OM-administratörer | Konton, kampanjer, e-post, säkerhetskopiering |
+
+Vad varje roll får göra står i [doc/behorigheter.md](doc/behorigheter.md).
 
 En funktionär är en deltagare med extra ansvar på ett lajv. Typen av funktionär avgör vilka extra behörigheter man får.
 

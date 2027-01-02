@@ -12,6 +12,7 @@ include_once 'header.php';
         if ($operation == 'new') {
         } elseif ($operation == 'update') {
             $campaign = Campaign::loadById($_GET['id']);
+            AccessControl::requireCampaign($campaign?->Id);
         } else {
         }
     }

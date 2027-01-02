@@ -14,6 +14,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     if (isset($_POST['OrganizerNotes'])) {
         $groupId = $_POST['Id'];
         $group = Group::loadById($groupId);
+        AccessControl::requireSameCampaign($group);
         $group->OrganizerNotes = $_POST['OrganizerNotes'];
         $group->update();
     }

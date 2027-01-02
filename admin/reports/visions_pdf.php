@@ -24,6 +24,7 @@ if (isset($_GET['id'])) {
         header('Location: index.php'); // Karaktären finns inte
         exit;
     }
+    AccessControl::requireSameCampaign($role);
 } 
 
 $pdf = new Vision_PDF();

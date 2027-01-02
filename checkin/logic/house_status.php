@@ -1,8 +1,6 @@
 <?php
 
-global $root, $current_person;
-$root = $_SERVER['DOCUMENT_ROOT'];
-require $root . '/includes/init.php';
+include_once '../header.php';
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     

@@ -7,6 +7,7 @@ if ($_SERVER["REQUEST_METHOD"] == "GET") {
     $groupId = $_GET['id'];
 
     $group = Group::loadById($groupId);
+    AccessControl::requireSameCampaign($group);
     
     
     // Skapa en ny registrering

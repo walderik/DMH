@@ -38,7 +38,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $groupId = $_POST['GroupId'];
     
         $groupArr = $_POST;
-        $groupArr += ["Id" => $groupId];
+        $groupArr["Id"] = $groupId;
         
         $group = Group::loadById($groupId);
         $group->setValuesByArray($groupArr);

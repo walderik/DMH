@@ -144,7 +144,7 @@ ul.list {
             					}
             					echo contactSeveralEmailIcon("", $personIdArr,
                     	            "bäste husförvaltare av $house->Name!",
-                    	            "Meddelande till alla som är husförvaltare av $house->Name", BerghemMailer::ASSOCIATION) ;?>
+                    	            "Meddelande till alla som är husförvaltare av $house->Name", BerghemMailer::HOUSES) ;?>
         					</h2>
         					<table id='caretakers' class='data' style='width:40%;' >
                 				<th>Namn</th><th>Medlem</th><th>Email</th><th>&nbsp;</th>
@@ -157,7 +157,7 @@ ul.list {
                 				   
                 				    echo showStatusIcon($person->isMember());
                 				    echo "</td>\n";
-                				    echo "  <td>".contactEmailIcon($person, BerghemMailer::ASSOCIATION)."</td>\n";
+                				    echo "  <td>".contactEmailIcon($person, BerghemMailer::HOUSES)."</td>\n";
                 				    echo "  <td>".remove_housecaretaker($person, $house)."</td>\n";
                 				    echo "</tr>\n";
                 				}
@@ -184,7 +184,7 @@ ul.list {
         					    }
         					    $mailikon = contactSeveralEmailIcon("", $personIdArr,
         					        "bäste boende i $house->Name under $larp->Name!",
-        					        "Meddelande till alla som bodde i $house->Name under $larp->Name", BerghemMailer::ASSOCIATION);
+        					        "Meddelande till alla som bodde i $house->Name under $larp->Name", BerghemMailer::HOUSES);
         					    
             				    echo "<details><summary><b>$larp->Name</b>  &nbsp; $mailikon</summary> ";
             				    echo substr($larp->StartDate, 2, 8) .' -> '.substr($larp->EndDate, 2, 8)."<br><br>\n";
@@ -194,7 +194,7 @@ ul.list {
             				    foreach ($personsInHouse as $person) {
                 				    echo "<tr>\n";
                 				    echo "  <td>". $person->getViewLink() ."</td>\n";
-                				    echo "  <td>".contactEmailIcon($person, BerghemMailer::ASSOCIATION)."</td>\n";
+                				    echo "  <td>".contactEmailIcon($person, BerghemMailer::HOUSES)."</td>\n";
                 				    echo "</tr>\n";
                 				}
                 				echo "</table><br></details><br>\n";

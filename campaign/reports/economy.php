@@ -17,6 +17,7 @@ if ($_SERVER["REQUEST_METHOD"] != "GET") {
 
 $year = $_GET['year'];
 if (isset($_GET['capaignId'])) $campaignId = $_GET['capaignId'];
+AccessControl::requireCampaign($campaignId);
 
 $campaign = Campaign::loadById($campaignId);
 

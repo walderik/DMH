@@ -1,8 +1,6 @@
 <?php
 
-global $root, $current_user;
-$root = $_SERVER['DOCUMENT_ROOT'];
-require $root . '/includes/init.php';
+include_once '../header.php';
 
 if ($_SERVER["REQUEST_METHOD"] == "GET") {
     
@@ -18,10 +16,7 @@ if (!isset($group)) {
 }
 
 
-if ($group->CampaignId != $current_larp->CampaignId) {
-    header('Location: ../index.php'); //Tillhör inte den här kampanjen
-    exit;
-}
+AccessControl::requireSameCampaign($group);
 
 if ($group->mayDelete()) {
     Group::delete($group->Id);

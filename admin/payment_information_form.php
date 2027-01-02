@@ -19,7 +19,8 @@ if (!AccessControl::hasAccessCampaign($current_person, $current_larp->CampaignId
         }
         if ($operation == 'new') {
         } elseif ($operation == 'update') {
-            $payment = PaymentInformation::loadById($_GET['id']);            
+            $payment = PaymentInformation::loadById($_GET['id']);
+            AccessControl::requireCampaign(LARP::loadById($payment?->LARPId)?->CampaignId);
         } else {
         }
     }

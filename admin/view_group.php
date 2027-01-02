@@ -13,6 +13,7 @@ if ($_SERVER["REQUEST_METHOD"] == "GET") {
 }
 
 $group = Group::loadById($GroupId); 
+AccessControl::requireSameCampaign($group);
 
 
 $isRegistered = $group->isRegistered($current_larp);

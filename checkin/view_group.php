@@ -27,6 +27,7 @@ if (empty($action)) {
 
 
 $group = Group::loadById($GroupId); 
+AccessControl::requireSameCampaign($group);
 
 
 $larp_group = LARP_Group::loadByIds($group->Id, $current_larp->Id);

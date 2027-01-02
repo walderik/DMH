@@ -23,10 +23,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     if ($operation == 'insert') {
         $user_func = $objectType . '::newFromArray';
         $data = call_user_func($user_func, $_POST);
+        $data->CampaignId = $current_larp->CampaignId;
         $data->create();
     } elseif ($operation == 'update') {
         $user_func = $objectType . '::loadById';
         $data = call_user_func($user_func,$_POST['Id']);
+        AccessControl::requireCampaign($data?->CampaignId);
+        unset($_POST['CampaignId']);
         $data->setValuesByArray($_POST);
         $data->update();
     } 
@@ -44,6 +47,7 @@ if ($_SERVER["REQUEST_METHOD"] == "GET") {
     }
     $objectType = getObjectType($type);
     if (isset($_GET['operation']) && $_GET['operation']=='delete') {
+        AccessControl::requireCampaign(call_user_func($objectType . '::loadById', $_GET['id'])?->CampaignId);
         call_user_func($objectType . '::delete', $_GET['id']);
     }
     
