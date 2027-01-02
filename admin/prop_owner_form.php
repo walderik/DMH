@@ -5,6 +5,7 @@ include_once 'header.php';
 if ($_SERVER["REQUEST_METHOD"] == "GET") {
 
     $prop = Prop::loadById($_GET['id']);
+    AccessControl::requireSameCampaign($prop);
 
 }
 
@@ -12,6 +13,7 @@ if ($_SERVER["REQUEST_METHOD"] == "GET") {
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     
     $prop = Prop::loadById($_POST['id']);
+    AccessControl::requireSameCampaign($prop);
 
     if (isset($_POST['operation'])) {
         $operation = $_POST['operation'];

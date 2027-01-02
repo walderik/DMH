@@ -4,6 +4,11 @@ $root = $_SERVER['DOCUMENT_ROOT'];
 
 require $root . '/includes/init.php';
 
+if (!AccessControl::hasAccessOther($current_person, AccessControl::ADMIN)) {
+    header('Location: ../../participant/index.php');
+    exit;
+}
+
 $roles = Role::all();
 
 foreach ($roles as $role) {

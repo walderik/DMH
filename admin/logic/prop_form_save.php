@@ -9,9 +9,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $prop = Prop::newFromArray($_POST);
         $prop->create();
     } elseif ($operation == 'delete') {
+        AccessControl::requireSameCampaign(Prop::loadById($_POST['Id']));
         Prop::delete($_POST['Id']);
     } elseif ($operation == 'update') {
         $prop=Prop::loadById($_POST['Id']);
+        AccessControl::requireSameCampaign($prop);
         $prop->setValuesByArray($_POST);
         $prop->update();
     }

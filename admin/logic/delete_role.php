@@ -1,8 +1,6 @@
 <?php
 
-global $root, $current_person;
-$root = $_SERVER['DOCUMENT_ROOT'];
-require $root . '/includes/init.php';
+include_once '../header.php';
 
 if ($_SERVER["REQUEST_METHOD"] == "GET") {
     
@@ -27,10 +25,7 @@ if ($role->isPC($current_larp)) {
 }
 
 
-if ($role->CampaignId != $current_larp->CampaignId) {
-    header('Location: ../index.php'); //Tillhör inte kampanjen
-    exit;
-}
+AccessControl::requireSameCampaign($role);
 
 if ($role->mayDelete()) {
     Role::delete($role->Id);

@@ -49,7 +49,7 @@ if ($resultCheck > 0) {
     if ($resultCheck > 0) {
         echo " &nbsp; " . contactSeveralEmailIcon("", $personIdArr,
             "bäste husförvaltare!",
-            "Meddelande till alla som är husförvaltare", BerghemMailer::ASSOCIATION) ;
+            "Meddelande till alla som är husförvaltare", BerghemMailer::HOUSES) ;
     }
     ?>
     </h1>
@@ -97,7 +97,7 @@ if ($resultCheck > 0) {
 
 //             echo "<td>" . showStatusIcon($housecaretaker->IsApproved, "housecaretakers_admin.php?house_id=$housecaretaker->HouseId&person_id=$person->Id&ok_person=".time()) . "</td>\n";
             echo "<td><a href='view_house.php?operation=update&id=" . $house->Id . "'>" . $house->Name . "</a></td>\n";
-            echo "  <td>".contactEmailIcon($person, BerghemMailer::ASSOCIATION)."</td>\n";
+            echo "  <td>".contactEmailIcon($person, BerghemMailer::HOUSES)."</td>\n";
             echo "  <td>".remove_housecaretaker($person, $house)."</td>\n";
         }
         echo "</table>";

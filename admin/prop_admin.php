@@ -9,6 +9,7 @@ if ($_SERVER["REQUEST_METHOD"] == "GET") {
     
 //     $operation = $_GET['operation'];
     if (isset($_GET['operation']) && $_GET['operation'] == 'delete') {
+        AccessControl::requireSameCampaign(Prop::loadById($_GET['id']));
         Prop::delete($_GET['id']);
     }
 }

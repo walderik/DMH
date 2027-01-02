@@ -18,9 +18,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $payment_information = PaymentInformation::newFromArray($_POST);
         $payment_information->create();
     } elseif ($operation == 'delete') {
+        AccessControl::requireCampaign(LARP::loadById(PaymentInformation::loadById($_POST['Id'])?->LARPId)?->CampaignId);
         PaymentInformation::delete($_POST['Id']);
     } elseif ($operation == 'update') {
         $payment_information = PaymentInformation::loadById($_POST['Id']);
+        AccessControl::requireCampaign(LARP::loadById($payment_information?->LARPId)?->CampaignId);
+        unset($_POST['LARPId']);
         $payment_information->setValuesByArray($_POST);
         $payment_information->update();
     } 
@@ -30,6 +33,7 @@ if ($_SERVER["REQUEST_METHOD"] == "GET") {
     
 //     $operation = $_GET['operation'];
     if (isset($_GET['operation']) && $_GET['operation'] == 'delete') {
+        AccessControl::requireCampaign(LARP::loadById(PaymentInformation::loadById($_GET['id'])?->LARPId)?->CampaignId);
         PaymentInformation::delete($_GET['id']);
     }
 }

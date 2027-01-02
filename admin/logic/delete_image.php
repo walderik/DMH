@@ -38,6 +38,8 @@ if (!isset($object)) {
     exit;
 }
 
+if (in_array($type, array('prop', 'role', 'group'))) AccessControl::requireSameCampaign($object);
+
 $imageId = $object->ImageId;
 $object->ImageId = null;
 $object->update();

@@ -26,6 +26,8 @@ if (!isset($BookkeepingId)) {
 }
 
 $bookkeeping = Bookkeeping::loadById($BookkeepingId);
+if (empty($bookkeeping) || !$bookkeeping->expenseMayBeSeenBy($current_person)) AccessControl::denyAccess();
+if (isset($_FILES["upload"]) && !$bookkeeping->expenseMayBeChangedBy($current_person)) AccessControl::denyAccess();
 
 
 if (isset($_FILES["upload"])) {

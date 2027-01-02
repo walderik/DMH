@@ -1026,7 +1026,7 @@ function openTab(evt, tabName) {
 		<?php 
 
             //Utvärdering
-            if ($current_larp->isEnded() && !(AccessControl::hasAccessLarp($current_person, $current_larp))) {
+            if ($current_larp->isEnded() && !(AccessControl::isOrganizer($current_person, $current_larp))) {
                 echo "<div class='itemselector'>";
                 echo "<div class='header'>";
                 

@@ -49,6 +49,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $intrigueActor->update();
     } elseif ($operation == "add_intrigue_prop") {
         $intrigue=Intrigue::loadById($_POST['Id']);
+        foreach ((array) ($_POST['PropId'] ?? array()) as $propId) AccessControl::requireSameCampaign(Prop::loadById($propId));
         if (isset($_POST['PropId'])) $intrigue->addProps($_POST['PropId']);
     } elseif ($operation == "add_intrigue_message") {
         $intrigue=Intrigue::loadById($_POST['Id']);

@@ -1,5 +1,13 @@
 <?php
-include_once 'header.php';
+include_once 'header_participant.php';
+
+// Används av arrangörer, incheckningen, styrelsen, Hus & Läger och OM-admin
+if (empty($current_person) || empty($current_larp) ||
+    !(AccessControl::hasAccessCheckin($current_person, $current_larp) ||
+      AccessControl::hasAccessOther($current_person, AccessControl::BOARD) ||
+      AccessControl::hasAccessOther($current_person, AccessControl::HOUSES))) {
+    AccessControl::denyAccess();
+}
 
 
 // error_reporting(E_ALL);

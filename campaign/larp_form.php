@@ -11,6 +11,7 @@ include_once 'header.php';
         if ($operation == 'new') {
         } elseif ($operation == 'update') {
             $larp = LARP::loadById($_GET['id']);
+            AccessControl::requireCampaign($larp?->CampaignId);
         } else {
         }
     }

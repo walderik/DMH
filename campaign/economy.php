@@ -10,6 +10,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     if (isset($_POST['year'])) $choosen_year = $_POST['year'];
     if (isset($_POST['operation'])) {
         $operation = $_POST['operation'];
+        unset($_POST['Id'], $_POST['LarpId'], $_POST['CampaignId']);
         
         if ($operation == 'add_income') {
             $bookkeeping = Bookkeeping::newFromArray($_POST);
@@ -25,10 +26,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             saveReceipt($bookkeeping);
         } elseif ($operation == 'update_income') {
             $bookkeeping = Bookkeeping::loadById($_POST['id']);
+            AccessControl::requireCampaign($bookkeeping?->getOwningCampaignId());
             $bookkeeping->setValuesByArray($_POST);
             $bookkeeping->update();
         } elseif ($operation == 'update_expense') {
             $bookkeeping = Bookkeeping::loadById($_POST['id']);
+            AccessControl::requireCampaign($bookkeeping?->getOwningCampaignId());
             $bookkeeping->setValuesByArray($_POST);
             $bookkeeping->Amount = 0 - $_POST['Amount'];
             
@@ -47,6 +50,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 if ($_SERVER["REQUEST_METHOD"] == "GET") {
     
     if (isset($_GET['operation']) && $_GET['operation'] == 'delete') {
+        AccessControl::requireCampaign(Bookkeeping::loadById($_GET['id'])?->getOwningCampaignId());
         Bookkeeping::delete($_GET['id']);
         header("Location: economy.php");
         exit;

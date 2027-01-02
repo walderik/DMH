@@ -9,6 +9,7 @@ if ($_SERVER["REQUEST_METHOD"] == "GET") {
     }
     if (isset($_GET['id'])) {
         $bookkeeping = Bookkeeping::loadById($_GET['id']);
+        if (empty($bookkeeping) || !$bookkeeping->expenseMayBeChangedBy($current_person)) AccessControl::denyAccess();
     }
 }
 

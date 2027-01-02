@@ -11,7 +11,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $account->create();
     } elseif ($operation == 'update') {
         $account=Bookkeeping_Account::loadById($_POST['Id']);
+        AccessControl::requireCampaign($account?->CampaignId);
+        $campaignId = $account->CampaignId;
         $account->setValuesByArray($_POST);
+        $account->CampaignId = $campaignId;
         $account->update();
     }
     header('Location: bookkeeping_account_admin.php');
@@ -22,6 +25,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 if ($_SERVER["REQUEST_METHOD"] == "GET") {
     
     if (isset($_GET['operation']) && $_GET['operation'] == 'delete') {
+        AccessControl::requireCampaign(Bookkeeping_Account::loadById($_GET['id'])?->CampaignId);
         Bookkeeping_Account::delete($_GET['id']);
         header('Location: bookkeeping_account_admin.php');
         exit;

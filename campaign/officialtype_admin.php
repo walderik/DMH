@@ -12,6 +12,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     if ($operation == 'insert') {
         $data = OfficialType::newFromArray($_POST);
+        $data->CampaignId = $current_larp->CampaignId;
         $data->create();
         
         //Lägg till behörigheter på funktionärstypen
@@ -21,6 +22,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         
     } elseif ($operation == 'update') {
         $data = OfficialType::loadById($_POST['Id']);
+        AccessControl::requireCampaign($data?->CampaignId);
+        unset($_POST['CampaignId']);
         $data->setValuesByArray($_POST);
         $data->update();
         
@@ -35,6 +38,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
 if ($_SERVER["REQUEST_METHOD"] == "GET") {
     if (isset($_GET['operation']) && $_GET['operation']=='delete') {
+        AccessControl::requireCampaign(OfficialType::loadById($_GET['id'])?->CampaignId);
         OfficialType::delete($_GET['id']);
     }
     

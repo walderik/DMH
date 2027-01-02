@@ -3,7 +3,7 @@
 include_once 'header.php';
 
 $campaign = $current_larp->getCampaign();
-$isMainOrganizer = $campaign->isMainOrganizer($current_person);
+$isMainOrganizer = $campaign->isMainOrganizer($current_person) || AccessControl::isAdmin($current_person);
 $choosen_year = date("Y");
 
 

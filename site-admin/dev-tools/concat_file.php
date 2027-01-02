@@ -3,6 +3,11 @@
 $root = $_SERVER['DOCUMENT_ROOT'];
 require_once $root . '/lib/fpdf185/fpdf.php';
 require_once $root . '/includes/init.php';
+
+if (!AccessControl::hasAccessOther($current_person, AccessControl::ADMIN)) {
+    header('Location: ../../participant/index.php');
+    exit;
+}
 require_once $root . '/includes/FPDI-2.4.1/src/autoload.php';
 
 class ConcatPdf extends \setasign\Fpdi\Fpdi

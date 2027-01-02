@@ -73,6 +73,66 @@ class AccessControl extends Dbh {
         
     }
     
+    //In- och utcheckning: arrangörer för lajvet eller kampanjen, samt funktionärer som har fått behörigheten
+    public static function accessControlCheckin() {
+        global $current_person, $current_larp;
+        if (!empty($current_person) && !empty($current_larp) && static::hasAccessCheckin($current_person, $current_larp)) return;
+        static::denyAccess();
+    }
+    
+    //Utlägg: arrangörer för lajvet eller kampanjen, samt funktionärer som har fått behörigheten
+    public static function accessControlOfficial() {
+        global $current_person, $current_larp;
+        if (!empty($current_person) && !empty($current_larp) && static::hasAccessOfficial($current_person, $current_larp)) return;
+        static::denyAccess();
+    }
+    
+    //Används för saker som hämtas med ett id från webbläsaren, så att man bara kommer åt sina egna kampanjer
+    public static function requireCampaign($campaignId) {
+        global $current_person;
+        if (!empty($current_person) && static::hasAccessCampaign($current_person, $campaignId)) return;
+        static::denyAccess();
+    }
+    
+    //Karaktärer, grupper och rekvisita får bara användas inom kampanjen som det aktuella lajvet tillhör.
+    //Det gäller hela kampanjen, även det som inte är anmält till lajvet. OM-admin kommer åt allt.
+    public static function requireSameCampaign($object) {
+        if (!empty($object) && static::isInCurrentCampaign($object->CampaignId)) return;
+        static::denyOtherCampaign();
+    }
+    
+    //Kontrollerar de karaktärer och grupper som webbläsaren skickar med, oavsett vilken sida i arrangörsdelen det är
+    public static function accessControlSentObjects() {
+        foreach (array($_GET, $_POST) as $values) {
+            foreach ($values as $name => $value) {
+                $name = strtolower($name);
+                if ($name == 'campaignid' && !empty($value) && !static::isInCurrentCampaign($value)) static::denyOtherCampaign();
+                if ($name == 'roleid' || $name == 'teacherroleid') $class = 'Role';
+                elseif ($name == 'groupid') $class = 'Group';
+                else continue;
+                foreach ((array) $value as $id) {
+                    $object = $class::loadById((int) $id);
+                    if (!empty($object)) static::requireSameCampaign($object);
+                }
+            }
+        }
+    }
+    
+    protected static function isInCurrentCampaign($campaignId) {
+        global $current_person, $current_larp;
+        return $campaignId == $current_larp->CampaignId || static::isAdmin($current_person);
+    }
+    
+    protected static function denyOtherCampaign() {
+        header('Location: ' . Environment::getHost() . '/admin/index.php');
+        exit;
+    }
+    
+    public static function denyAccess() {
+        header('Location: ' . Environment::getHost() . '/participant/index.php');
+        exit;
+    }
+    
     public static function isMoreThanParticipant(Person $person, LARP $larp) {
         if (static::hasAccessLarp($person, $larp)) return true;
         foreach (AccessControl::ACCESS_TYPES as $key => $value) {
@@ -81,16 +141,48 @@ class AccessControl extends Dbh {
         return false;
     }
         
+    //OM-admin har alltid behörighet till allt i systemet
+    public static function isAdmin(Person $person) {
+        return static::isGrantedOther($person, AccessControl::ADMIN);
+    }
+    
     public static function hasAccessCampaign(Person $person, $campaignId) {
+        if (static::isAdmin($person)) return true;
+        return static::isCampaignOrganizer($person, $campaignId);
+    }
+    
+    //Huvudarrangören är alltid kampanjarrangör
+    protected static function isCampaignOrganizer(Person $person, $campaignId) {
+        if (static::isGrantedCampaign($person, $campaignId)) return true;
+        $campaign = Campaign::loadById($campaignId);
+        return !empty($campaign) && $campaign->isMainOrganizer($person);
+    }
+    
+    public static function hasAccessLarp(Person $person, LARP $larp) {
+        if (static::isAdmin($person)) return true;
+        return static::isOrganizer($person, $larp);
+    }
+    
+    //Är arrangör för lajvet eller hela kampanjen. OM-admin räknas inte som arrangör bara för att de har behörighet.
+    public static function isOrganizer(Person $person, LARP $larp) {
+        if (static::isCampaignOrganizer($person, $larp->CampaignId)) return true;
+        return static::isGrantedLarp($person, $larp);
+    }
+    
+    public static function hasAccessOther(Person $person, int $access) {
+        if (static::isAdmin($person)) return true;
+        return static::isGrantedOther($person, $access);
+    }
+    
+    //isGranted-funktionerna kollar bara vad som är sparat för personen, utan regeln om OM-admin
+    protected static function isGrantedCampaign(Person $person, $campaignId) {
         $sql = "SELECT COUNT(*) AS Num FROM regsys_access_control_campaign WHERE ".
             "regsys_access_control_campaign.PersonId = ? AND ".
             "CampaignId=?;";
         return static::existsQuery($sql, array($person->Id, $campaignId));
     }
     
-    public static function hasAccessLarp(Person $person, LARP $larp) {
-        if (static::hasAccessCampaign($person, $larp->CampaignId)) return true;
-        
+    protected static function isGrantedLarp(Person $person, LARP $larp) {
         $sql = "SELECT COUNT(*) AS Num FROM regsys_access_control_larp WHERE ".
             "regsys_access_control_larp.PersonId = ? AND ".
             "LarpId=?;";
@@ -109,7 +201,7 @@ class AccessControl extends Dbh {
         return false;
     }
     
-    public static function hasAccessOther(Person $person, int $access) {
+    protected static function isGrantedOther(Person $person, int $access) {
         $sql = "SELECT COUNT(*) AS Num FROM regsys_access_control_other WHERE ".
             "regsys_access_control_other.PersonId = ? AND ".
             "(Permission=?);";
@@ -119,6 +211,8 @@ class AccessControl extends Dbh {
     }
     
     public static function hasOfficialAccess(Person $person, Larp $larp, $access) {
+        if (static::isAdmin($person)) return true;
+        
         $sql = "SELECT COUNT(*) AS Num FROM regsys_officialtype_permission, regsys_officialtype_person, regsys_registration WHERE ".
             "regsys_registration.PersonId = ? AND ".
             "regsys_registration.LarpId = ? AND ".
@@ -133,7 +227,7 @@ class AccessControl extends Dbh {
     public static function grantCampaign($personId, $campaignId) { 
         if (empty($personId)) return;
         $person = Person::loadById($personId);
-        if (AccessControl::hasAccessCampaign($person, $campaignId)) return;
+        if (static::isGrantedCampaign($person, $campaignId)) return;
             
         $connection = static::connectStatic();
         $stmt = $connection->prepare("INSERT INTO regsys_access_control_campaign (PersonId, CampaignId) VALUES (?,?)");
@@ -163,7 +257,7 @@ class AccessControl extends Dbh {
     
  
     public static function grantLarp(Person $person, Larp $larp) {
-        if (AccessControl::hasAccessLarp($person, $larp)) return;
+        if (static::isOrganizer($person, $larp)) return;
             
         $connection = static::connectStatic();
         $stmt = $connection->prepare("INSERT INTO regsys_access_control_larp (PersonId, LarpId) VALUES (?,?)");
@@ -194,7 +288,7 @@ class AccessControl extends Dbh {
     public static function grantOther($personId, $access) {
         if (empty($personId)) return;
         $person = Person::loadById($personId);
-        if (static::hasAccessOther($person, $access)) return;
+        if (static::isGrantedOther($person, $access)) return;
         
         $connection = static::connectStatic();
         

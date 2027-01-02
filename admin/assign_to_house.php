@@ -7,6 +7,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     if (isset($_POST['id']) && isset($_POST['type'])) {
         if ($_POST['type']=="group") {
             $group = Group::loadById($_POST['id']);
+            AccessControl::requireSameCampaign($group);
             $object = $group;
             if (!empty($group)) {
                 //Hämta alla i gruppen utan hus och tilldela dem till huset

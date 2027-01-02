@@ -1,12 +1,16 @@
 <?php
 include_once 'header.php';
 
+AccessControl::requireCampaign($current_larp->CampaignId);
+
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     
     $operation = $_POST['operation'];
     
     if ($operation == 'update') {
         $larp=LARP::loadById($_POST['Id']);
+        AccessControl::requireCampaign($larp?->CampaignId);
+        unset($_POST['CampaignId']);
         $larp->setValuesByArray($_POST);
         $larp->update();
     }
@@ -26,6 +30,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         if ($operation == 'new') {
         } elseif ($operation == 'update') {
             $larp = LARP::loadById($_GET['id']);
+            AccessControl::requireCampaign($larp?->CampaignId);
         } else {
         }
     }

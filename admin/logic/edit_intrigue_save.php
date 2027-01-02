@@ -14,6 +14,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     if (isset($_POST['OrganizerNotes'])) {
         $roleId = $_POST['Id'];
         $role = Role::loadById($roleId);
+        AccessControl::requireSameCampaign($role);
         $role->OrganizerNotes = $_POST['OrganizerNotes'];
         $role->update();
     }

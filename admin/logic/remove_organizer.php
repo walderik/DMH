@@ -2,6 +2,8 @@
 
 require '../header.php';
 
+AccessControl::requireCampaign($current_larp->CampaignId);
+
 if ($_SERVER["REQUEST_METHOD"] == "GET") {
 
 

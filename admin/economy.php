@@ -6,6 +6,7 @@ include_once '../includes/error_handling.php';
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     if (isset($_POST['operation'])) {
         $operation = $_POST['operation'];
+        unset($_POST['Id'], $_POST['LarpId'], $_POST['CampaignId']);
         
         if ($operation == 'add_income') {
             $bookkeeping = Bookkeeping::newFromArray($_POST);
@@ -16,7 +17,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $bookkeeping->create();
             saveReceipt($bookkeeping);
         } elseif ($operation == 'update_income') {
-            $bookkeeping = Bookkeeping::loadById($_POST['id']);
+            $bookkeeping = loadFromCurrentLarp($_POST['id']);
             $bookkeeping->setValuesByArray($_POST);
             $bookkeeping->update();
             if (isset($_POST['Referer']) && $_POST['Referer']!="") {
@@ -24,7 +25,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 exit;
             }
         } elseif ($operation == 'update_expense') {
-            $bookkeeping = Bookkeeping::loadById($_POST['id']);
+            $bookkeeping = loadFromCurrentLarp($_POST['id']);
             $bookkeeping->setValuesByArray($_POST);
             $bookkeeping->Amount = 0 - $_POST['Amount'];
             
@@ -47,12 +48,20 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 if ($_SERVER["REQUEST_METHOD"] == "GET") {
     
     if (isset($_GET['operation']) && $_GET['operation'] == 'delete') {
-        Bookkeeping::delete($_GET['id']);
+        Bookkeeping::delete(loadFromCurrentLarp($_GET['id'])->Id);
         header("Location: economy.php");
         exit;
     }
 }
 
+
+# Arrangörer kommer bara åt poster för det lajv de är inne på
+function loadFromCurrentLarp($id) {
+    global $current_larp;
+    $bookkeeping = Bookkeeping::loadById($id);
+    if (empty($bookkeeping) || $bookkeeping->LarpId != $current_larp->Id) AccessControl::denyAccess();
+    return $bookkeeping;
+}
 
 function saveReceipt(Bookkeeping $bookkeeping) {
     global $error_code, $error_message;
